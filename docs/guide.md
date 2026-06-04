@@ -375,3 +375,49 @@ src/App.jsx  ──[Vite build]──►  build/assets/index.js
 ```
 
 `manifest.yml` phải trỏ đến `build/` vì đó là **output đã biên dịch** — thứ duy nhất browser và Forge CDN có thể phục vụ đúng cách.
+---
+
+## 9. forge tunnel + Vite Watch — Development Workflow
+
+### Cách chạy
+
+Mở **2 terminal song song**:
+
+```bash
+# Terminal 1 — backend tunnel (hot-reload resolver)
+forge tunnel
+
+# Terminal 2 — frontend auto-rebuild
+cd static/app
+npx vite build --watch
+```
+
+### Workflow khi phát triển
+
+1. Sửa code trong `src/App.jsx` (hoặc bất kỳ file frontend nào)
+2. Lưu file → Vite tự rebuild trong ~100–150ms (thấy ngay trong Terminal 2)
+3. Reload trang Jira (F5) → thấy thay đổi trong ~3 giây tổng
+
+### So sánh thời gian thực tế (đo được)
+
+| Phương pháp | Thời gian |
+|---|---|
+| `forge deploy` thông thường | **42 giây** |
+| Tunnel + Vite watch + reload trang | **~3 giây** |
+| Chỉ Vite rebuild (không tính reload) | **~150ms** |
+
+**Nhanh hơn ~14 lần** so với deploy thông thường.
+
+### Tại sao vẫn cần reload trang?
+
+`vite build --watch` chỉ rebuild file tĩnh trong `build/`. Forge tunnel phục vụ file đó khi trình duyệt request — không có HMR (Hot Module Replacement) thật. Mỗi lần reload, trình duyệt tải bản build mới nhất.
+
+### Khi nào phải `forge deploy` thật?
+
+- Thêm/sửa scope trong `manifest.yml` → bắt buộc deploy + reinstall
+- Sửa `manifest.yml` (module, resource path) → bắt buộc deploy + restart tunnel
+- Muốn thay đổi lên production/staging → phải deploy
+
+### Lợi ích chính
+
+Forge tunnel tách biệt **vòng lặp phát triển** (code → xem kết quả) khỏi **vòng lặp deploy** (đóng gói → upload → CDN). Khi đang xây dựng UI, bạn không cần quan tâm đến thời gian deploy — chỉ cần save + reload là thấy ngay.

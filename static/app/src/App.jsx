@@ -121,7 +121,7 @@ function App() {
   const issueRows = [
     { label: 'Key',      value: issue.key },
     { label: 'Summary',  value: f.summary },
-    { label: 'Status',   value: f.status?.name ?? '—' },
+    { label: 'Status',   value: <StatusBadge status={f.status?.name} />},
     { label: 'Priority', value: f.priority?.name ?? 'None' },
     { label: 'Assignee', value: f.assignee?.displayName ?? 'Unassigned' },
     { label: 'Created',  value: createdDate },
@@ -207,7 +207,8 @@ const styles = {
     backgroundColor: '#ffffff',          // hàng chẵn: trắng
   },
   rowOdd: {
-    backgroundColor: '#f4f5f7',          // hàng lẻ: xám nhạt (alternating)
+    // backgroundColor: '#f4f5f7',          // hàng lẻ: xám nhạt (alternating)
+    backgroundColor: '#FFFF00',
   },
   labelCell: {
     padding: '7px 10px',
@@ -240,5 +241,31 @@ const styles = {
     fontSize: '13px',
   },
 };
-
+/**
+ * Component mới: StatusBadge
+ * Hiển thị status với màu nền tương ứng — minh chứng hot-reload workflow.
+ * Thêm component này không cần forge deploy, chỉ cần lưu file + reload trang.
+ */
+function StatusBadge({ status }) {
+  const colorMap = {
+    'In Progress': { bg: '#0052cc', text: '#ffffff' },
+    'Done':        { bg: '#00875a', text: '#ffffff' },
+    'To Do':       { bg: '#dfe1e6', text: '#172b4d' },
+  };
+  const color = colorMap[status] ?? { bg: '#dfe1e6', text: '#172b4d' };
+  return (
+      <span style={{
+        display: 'inline-block',
+        padding: '2px 8px',
+        borderRadius: '3px',
+        backgroundColor: color.bg,
+        color: color.text,
+        fontSize: '11px',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+      }}>
+        {status}
+      </span>
+  );
+}
 export default App;
